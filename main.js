@@ -79,9 +79,6 @@ const overlay = document.getElementById("overlay");
 const searchPrnt = document.querySelector(".search-prnt");
 
 inputSearch.addEventListener("focus", () => {
-  autocompleteDropdown.style.display = "block";
-  autocompleteDropdown.classList.remove("hide");
-  autocompleteDropdown.classList.add("active");
 
   overlay.style.display = "block";
   document.body.style.overflow = "hidden"; 
@@ -89,7 +86,7 @@ inputSearch.addEventListener("focus", () => {
 
 
 overlay.addEventListener("click", () => {
-  closeDropdown();
+  closeDropdown();  
 });
 
 function closeDropdown() {
@@ -109,11 +106,72 @@ function closeDropdown() {
 const recommendationText = document.querySelector(".recommendation-text");
 
 
-
-if (window.matchMedia("(max-width: 540px)").matches) {
-  recommendationText.style.textAlign = 'center';
+if (window.matchMedia("(max-width: 425px)").matches) {
+  const form3 = document.getElementById('header-form');
+  const FirstRateSelect = document.querySelector('#FirstRate-select');
+  const BackFilled = document.querySelector('.Back-filled');
+  
+  form3.addEventListener('submit', () => {
+    FirstRateSelect.style.display = 'none';
+    BackFilled.style.display = 'none';
+  });
 }
+
+if (window.matchMedia("(max-width: 940px)").matches) {
+  const Navbar = document.querySelector('.navbar');
+  const inputSearch = document.getElementById('input-search'); 
+  const BackFilled = document.querySelector('.Back-filled');
+
+  if (inputSearch && Navbar) {
+    inputSearch.addEventListener("focus", () => {
+      Navbar.style.display = 'none';
+      searchPrnt.style.zIndex = '5001';
+      searchPrnt.style.position = 'relative';
+      searchPrnt.classList.add('InpFocus');
+      searchPrnt.classList.remove('InpFocusBack');
+    });
+  }
+  if (BackFilled) {
+  BackFilled.addEventListener('click', () => {
+    searchPrnt.classList.add('InpFocusBack');
+    searchPrnt.classList.remove('InpFocus');
+    Navbar.style.display = '';
+  });
+}
+searchPrnt.addEventListener("animationend", (e) => {
+  if (e.animationName === "InpFocusBack") {
+    searchPrnt.style.zIndex = "2001";
+  }
+  });
+}
+
 if (window.matchMedia("(min-width: 940px)").matches) {
+  const clearSearchBtn = document.querySelector('.clearSearch-btn');
+
+
+clearSearchBtn.addEventListener("click", () => {
+  inputSearch.value = "";
+  inputSearch.dispatchEvent(new Event("input", { bubbles: true }));
+  clearSearchBtn.classList.remove("show-clearBtn");
+  
+  function isBodyOverflowAuto() {
+    const bodyOverflow = window.getComputedStyle(document.body).overflow;
+
+    if (bodyOverflow === "auto") {
+      autocompleteDropdown.style.display = "none";
+    } else {
+      autocompleteDropdown.classList.remove("active");
+      autocompleteDropdown.classList.add("hide");
+      autocompleteDropdown.style.display = "unset";
+      overlay.style.display = "none";
+    }
+  }
+
+  isBodyOverflowAuto();
+
+
+  closeDropdown()
+});
 function positionDropdown() {
   const rect = inputSearch.getBoundingClientRect();
   autocompleteDropdown.style.top = rect.bottom + window.scrollY + "px";
@@ -134,6 +192,27 @@ window.addEventListener("scroll", syncRecommendationText);
 window.addEventListener("resize", positionDropdown);
 window.addEventListener("scroll", positionDropdown);
 }else {
+  const clearSearchBtn = document.querySelector('.clearSearch-btn');
+
+
+clearSearchBtn.addEventListener("click", () => {
+  inputSearch.value = "";
+  inputSearch.dispatchEvent(new Event("input", { bubbles: true }));
+  clearSearchBtn.classList.remove("show-clearBtn");
+  function isBodyOverflowAuto() {
+    const bodyOverflow = window.getComputedStyle(document.body).overflow;
+
+    if (bodyOverflow === "auto") {
+      autocompleteDropdown.style.display = "none";
+    } else {
+      autocompleteDropdown.style.display = "block";
+    }
+  }
+
+  isBodyOverflowAuto();
+
+
+});
   function positionDropdown() {
   const rect = searchPrnt.getBoundingClientRect();
   autocompleteDropdown.style.position = "fixed";
@@ -149,7 +228,7 @@ window.addEventListener("scroll", positionDropdown);
 function syncRecommendationText() {
   const rect = inputSearch.getBoundingClientRect();
 
-  recommendationText.style.top = rect.bottom + "px"; 
+  recommendationText.style.top = rect.bottom + "px";  
   recommendationText.style.left = rect.left + "px";
   recommendationText.style.width = rect.width + "px";
   recommendationText.style.width = '100%';
@@ -174,7 +253,7 @@ window.addEventListener("load", syncRecommendationText);
 window.addEventListener("resize", syncRecommendationText);
 window.addEventListener("scroll", syncRecommendationText);
 window.addEventListener("resize", positionDropdown);
-window.addEventListener("scroll", positionDropdown);
+// window.addEventListener("scroll", positionDropdown);
 }
 
 
@@ -290,19 +369,88 @@ const fuse = new Fuse(products, {
   includeScore: true
 });
 
+// inputSearch.addEventListener("input", () => {
+//   const query = inputSearch.value.trim();
+
+//   if (query === "") {
+//     recommendations.style.display = "flex";
+//     recommendationText.style.display = 'flex';
+//     searchResults.style.display = "none";
+    
+//     return;
+//   }
+
+//   const results = fuse.search(query);
+
+//   recommendations.style.display = "none";
+//   searchResults.style.display = "flex"; 
+//   searchResults.style.gap = '40px 20px';
+//   searchResults.style.flexWrap = "wrap"; 
+//   searchResults.style.justifyContent = "space-between";
+//   searchResults.style.padding = "0px";
+//   searchResults.innerHTML = "";
+
+//   // if (results.length > 0) {
+//   //   results.forEach(r => {
+//   //     const originalBox = productBoxes[r.item.id].cloneNode(true);
+//   //     searchResults.appendChild(originalBox);
+//   //     recommendationText.style.display = 'none';
+//   //   });
+//   // } else {
+//   //   autocompleteDropdown.classList.remove("active");
+//   //   autocompleteDropdown.classList.add("hide");
+//   //   if(inputSearch.value.length === 0) {
+//   //   autocompleteDropdown.classList.add("active");
+//   //   autocompleteDropdown.classList.remove("hide");
+//   //   // inputSearch.dispatchEvent(new Event("input", { bubbles: true }));
+//   // }
+//   //   recommendationText.style.display = 'none';
+//   // }
+//   if (results.length > 0) {
+//   results.forEach(r => {
+//     const originalBox = productBoxes[r.item.id].cloneNode(true);
+//     searchResults.appendChild(originalBox);
+//     recommendationText.style.display = 'none';
+//   });
+// } else {
+//   autocompleteDropdown.classList.remove("active");
+//   autocompleteDropdown.classList.add("hide");
+
+//   if (inputSearch.value.length === 0 && results.length === 0) {
+//     // если поле пустое, показываем рекомендации
+//     autocompleteDropdown.classList.add("active");
+//     autocompleteDropdown.classList.remove("hide");
+//     recommendationText.style.display = 'block';
+//   } else {
+//     recommendationText.style.display = 'none';
+//   }
+// }
+
+// });
+
 inputSearch.addEventListener("input", () => {
   const query = inputSearch.value.trim();
 
   if (query === "") {
+    // Открываем дропдаун, если поле пустое
+    //   inputSearch.addEventListener("focus", () => {
+    //   autocompleteDropdown.style.display = "block";
+    // });
+    
+    autocompleteDropdown.style.display = "block";
+    autocompleteDropdown.classList.remove("hide");
+    autocompleteDropdown.classList.add("active");
     recommendations.style.display = "flex";
     recommendationText.style.display = 'flex';
     searchResults.style.display = "none";
-    
     return;
   }
 
   const results = fuse.search(query);
 
+  autocompleteDropdown.style.display = "block";
+  autocompleteDropdown.classList.remove("hide");
+  autocompleteDropdown.classList.add("active");
   recommendations.style.display = "none";
   searchResults.style.display = "flex"; 
   searchResults.style.gap = '40px 20px';
@@ -312,16 +460,57 @@ inputSearch.addEventListener("input", () => {
   searchResults.innerHTML = "";
 
   if (results.length > 0) {
+    // inputSearch.addEventListener("focus", () => {
+    //   autocompleteDropdown.style.display = "block";
+    // });
     results.forEach(r => {
       const originalBox = productBoxes[r.item.id].cloneNode(true);
       searchResults.appendChild(originalBox);
       recommendationText.style.display = 'none';
     });
   } else {
-    searchResults.innerHTML = `<h2>No found</h2>`;
+    autocompleteDropdown.classList.remove("active");
+    autocompleteDropdown.classList.add("hide");
     recommendationText.style.display = 'none';
+//     inputSearch.addEventListener("focus", () => {
+//     autocompleteDropdown.style.display = "none";
+// });
+
+    searchResults.innerHTML = "";
   }
 });
+
+inputSearch.addEventListener("focus", () => {
+  const query = inputSearch.value.trim();
+
+  if (query === "") {
+    
+    autocompleteDropdown.style.display = "block";
+    autocompleteDropdown.classList.remove("hide");
+    autocompleteDropdown.classList.add("active");
+    recommendations.style.display = "flex";
+    recommendationText.style.display = 'flex';
+    searchResults.style.display = "none";
+    return;
+  }
+
+  const results = fuse.search(query);
+  
+  if (results.length === 0) {
+    // Если поле пустое → показываем рекомендации
+    autocompleteDropdown.style.display = "none";
+    autocompleteDropdown.classList.remove("active");
+    autocompleteDropdown.classList.add("hide");
+    recommendations.style.display = "none";
+    recommendationText.style.display = "none";
+    searchResults.style.display = "none";
+  } else { 
+    autocompleteDropdown.style.display = "block"; 
+  };
+});
+
+
+
 
 
 function vremya() {
@@ -1105,11 +1294,17 @@ form3.addEventListener('submit', (e) => {
   autocompleteDropdown.style.top = rect.bottom + "px";   
   autocompleteDropdown.style.left = rect.left + "px";
   autocompleteDropdown.style.width = rect.width + "px";
+  autocompleteDropdown.style.width = '100%';
   autocompleteDropdown.style.height = (window.innerHeight - rect.bottom) + "px"; 
   autocompleteDropdown.style.zIndex = "9999";
   autocompleteDropdown.style.display = "block";
   autocompleteDropdown.style.marginTop = '0px';
   autocompleteDropdown.style.borderRadius = '0px';
+  autocompleteDropdown.classList.add("active");
+  autocompleteDropdown.classList.remove("hide");
+  document.body.style.overflow = "hidden";
+  
+
 
   if (window.matchMedia("(max-width: 630px)").matches) {
     autocompleteDropdown.querySelectorAll('.product-box').forEach(box => {
@@ -1179,6 +1374,7 @@ if (foundCount > 0) {
     setTimeout(() => {
       resultsContainer.innerHTML = "";
       const notFoundText = document.createElement("h1");
+      notFoundText.style.textAlign = 'center';
       notFoundText.textContent = `Nothing found for “${hdrSearchInput}”`;
       resultsContainer.appendChild(notFoundText);
     }, 3200);
@@ -1238,3 +1434,21 @@ document.querySelectorAll(".password-wrapper").forEach(wrapper => {
   });
 });
 
+const clearSearchBtn = document.querySelector('.clearSearch-btn');
+
+inputSearch.addEventListener("input", () => {
+  if (inputSearch.value.length > 0) {
+    clearSearchBtn.classList.add("show-clearBtn");
+  } else {
+    clearSearchBtn.classList.remove("show-clearBtn");
+  }
+});
+
+
+document.querySelectorAll('.navbar-a a').forEach(navigationA => {
+  navigationA.addEventListener('click', () => {
+    const BackFilled = document.querySelector('.Back-filled');
+    BackFilled.style.display = 'none';
+    closeDropdown()
+  })
+});
